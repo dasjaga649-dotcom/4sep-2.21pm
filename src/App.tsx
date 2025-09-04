@@ -2179,65 +2179,54 @@ const safeRenderMarkdown = (content: string): string => {
 };
 
 const renderTables = (answer: string, tables: Table[]): string => {
+  // No data: remove any placeholders or raw <table> blocks from the answer
   if (!tables || tables.length === 0) {
-    return answer;
+    let cleaned = answer.replace(/\[TABLE:.+?\]/g, '');
+    cleaned = cleaned.replace(/<table[\s\S]*?<\/table>/gi, '');
+    cleaned = cleaned.replace(/\n{3,}/g, '\n\n').trim();
+    return cleaned;
   }
 
+  const buildTableHtml = (table: Table) => {
+    let tableHtml = `<div class=\"overflow-x-auto my-4\">`;
+    tableHtml += `<table class=\"min-w-full border border-gray-300 rounded-lg overflow-hidden shadow-sm\">`;
+    tableHtml += `<caption class=\"p-2 text-sm text-gray-500 font-medium text-left\">${table.title}</caption>`;
+    if (table.headers && table.headers.length > 0) {
+      tableHtml += `<thead class=\"bg-gray-100\">`;
+      tableHtml += `<tr>${table.headers.map(h => `<th class=\"p-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider\">${h}</th>`).join('')}</tr>`;
+      tableHtml += `</thead>`;
+    }
+    tableHtml += `<tbody class=\"divide-y divide-gray-200\">`;
+    (table.rows || []).forEach(row => {
+      tableHtml += `<tr class=\"bg-white\">`;
+      tableHtml += row.map(cell => `<td class=\"p-3 text-sm text-gray-800\">${cell}</td>`).join('');
+      tableHtml += `</tr>`;
+    });
+    tableHtml += `</tbody>`;
+    tableHtml += `</table></div>`;
+    return tableHtml;
+  };
+
   let processedAnswer = answer;
-  let replacedAny = false;
+  const used = new Set<string>();
+
+  // Replace placeholders with actual tables
   tables.forEach(table => {
     const placeholder = `[TABLE:${table.title}]`;
     if (processedAnswer.includes(placeholder)) {
-      let tableHtml = `<div class="overflow-x-auto my-4">`;
-      tableHtml += `<table class="min-w-full border border-gray-300 rounded-lg overflow-hidden shadow-sm">`;
-      tableHtml += `<caption class="p-2 text-sm text-gray-500 font-medium text-left">${table.title}</caption>`;
-
-      if (table.headers && table.headers.length > 0) {
-        tableHtml += `<thead class="bg-gray-100">`;
-        tableHtml += `<tr>${table.headers.map(h => `<th class="p-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">${h}</th>`).join('')}</tr>`;
-        tableHtml += `</thead>`;
-      }
-
-      tableHtml += `<tbody class="divide-y divide-gray-200">`;
-      table.rows.forEach(row => {
-        tableHtml += `<tr class="bg-white">`;
-        tableHtml += row.map(cell => `<td class="p-3 text-sm text-gray-800">${cell}</td>`).join('');
-        tableHtml += `</tr>`;
-      });
-      tableHtml += `</tbody>`;
-      tableHtml += `</table></div>`;
-
-      processedAnswer = processedAnswer.replace(placeholder, tableHtml);
-      replacedAny = true;
+      processedAnswer = processedAnswer.replace(placeholder, buildTableHtml(table));
+      used.add(table.title);
     }
   });
 
-  // If no placeholders were present in the answer but tables exist, append them at the end
-  if (!replacedAny) {
-    const hasHtmlTable = /<table[\s>]/i.test(processedAnswer);
-    const hasTablePlaceholder = /\[TABLE:.+?\]/.test(processedAnswer);
-    if (!hasHtmlTable && !hasTablePlaceholder) {
-      const appended = tables.map(table => {
-        let tableHtml = `<div class="overflow-x-auto my-4">`;
-        tableHtml += `<table class="min-w-full border border-gray-300 rounded-lg overflow-hidden shadow-sm">`;
-        tableHtml += `<caption class="p-2 text-sm text-gray-500 font-medium text-left">${table.title}</caption>`;
-        if (table.headers && table.headers.length > 0) {
-          tableHtml += `<thead class="bg-gray-100">`;
-          tableHtml += `<tr>${table.headers.map(h => `<th class="p-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">${h}</th>`).join('')}</tr>`;
-          tableHtml += `</thead>`;
-        }
-        tableHtml += `<tbody class="divide-y divide-gray-200">`;
-        table.rows.forEach(row => {
-          tableHtml += `<tr class="bg-white">`;
-          tableHtml += row.map(cell => `<td class="p-3 text-sm text-gray-800">${cell}</td>`).join('');
-          tableHtml += `</tr>`;
-        });
-        tableHtml += `</tbody>`;
-        tableHtml += `</table></div>`;
-        return tableHtml;
-      }).join('');
-      processedAnswer = `${processedAnswer}${processedAnswer ? '\n\n' : ''}${appended}`;
-    }
+  // Remove any leftover placeholders
+  processedAnswer = processedAnswer.replace(/\[TABLE:.+?\]/g, '');
+
+  // Append remaining tables (when no placeholders present for them)
+  const remaining = tables.filter(t => !used.has(t.title));
+  if (remaining.length) {
+    const appended = remaining.map(buildTableHtml).join('');
+    processedAnswer = `${processedAnswer}${processedAnswer ? '\n\n' : ''}${appended}`;
   }
 
   return processedAnswer;
