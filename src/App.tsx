@@ -768,10 +768,14 @@ function App() {
 
 const UserMessage: React.FC<{ text: string }> = ({ text }) => {
   return (
-    <div className="flex justify-end">
-      <div className="rounded-xl rounded-br-none p-4 shadow-md chat-bubble-user prose text-sm max-w-lg">
-        <div dangerouslySetInnerHTML={{ __html: marked(text) as string }} />
+    <div className="qa-block">
+      <h4 className="qa-heading question-title">Question</h4>
+      <div className="flex justify-end">
+        <div className="rounded-xl rounded-br-none p-4 shadow-md chat-bubble-user prose text-sm max-w-lg">
+          <div dangerouslySetInnerHTML={{ __html: marked(text) as string }} />
+        </div>
       </div>
+      <hr className="qa-divider" />
     </div>
   );
 };
@@ -1443,6 +1447,7 @@ const BotMessage: React.FC<{
         {/* Main Answer with inline GIF when applicable */}
         {message.text && !message.contactForm && (
           <div className="p-4 rounded-xl prose text-gray-800">
+            {message.query && <h4 className="qa-heading answer-title">Answer</h4>}
             <div ref={answerRef} dangerouslySetInnerHTML={{
               __html: safeRenderMarkdown(
                 renderIcons(
