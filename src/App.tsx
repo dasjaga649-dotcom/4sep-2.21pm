@@ -1083,7 +1083,12 @@ const MessageActions: React.FC<{
         y += 75;
       } catch {}
 
-      if (message.query) addHeading(message.query);
+      if (message.query) {
+        addSectionTitle('Question');
+        addParagraph(message.query);
+        drawDivider();
+        addSectionTitle('Answer');
+      }
 
       const plain = buildPlainAnswer();
       plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean).forEach(p => addParagraph(p));
