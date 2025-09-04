@@ -1093,11 +1093,20 @@ const MessageActions: React.FC<{
       const plain = buildPlainAnswer();
       plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean).forEach(p => addParagraph(p));
 
-      const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];
-      if (imgItems.length) {
-        for (const it of imgItems) {
+      // Extract only images that appear in the answer content
+      const answerHtml = safeRenderMarkdown(
+        renderIcons(
+          renderTables(message.text || '', message.response?.tables || [])
+        )
+      );
+      const htmlImgs = Array.from(answerHtml.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)).map(m => m[1]);
+      const mdImgs = Array.from((message.text || '').matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)/g)).map(m => m[1]);
+      const imgSrcs = Array.from(new Set([...htmlImgs, ...mdImgs])).filter(Boolean);
+
+      if (imgSrcs.length) {
+        for (const src of imgSrcs) {
           try {
-            const dataUrl = await fetchImageDataUrl(it.image);
+            const dataUrl = await fetchImageDataUrl(src);
             const { width, height } = await getImageNaturalSize(dataUrl);
             const scale = Math.min((contentWidth) / Math.max(1, width), 1);
             const w = Math.min(contentWidth, Math.round(width * scale));
