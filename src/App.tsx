@@ -1074,11 +1074,11 @@ const MessageActions: React.FC<{
       };
 
       const drawDivider = () => {
-        if (y > pageHeight - margin - 10) { doc.addPage(); y = margin; }
-        y += 6;
+        if (y > pageHeight - margin - 20) { doc.addPage(); y = margin; }
+        y += 10; // extra space before line
         doc.setDrawColor(226, 232, 240);
         doc.line(margin, y, pageWidth - margin, y);
-        y += 14;
+        y += 22; // extra space after line
       };
 
       const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
