@@ -387,6 +387,9 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 .suggestion-button svg {
   color: #9ca3af;
   transition: color 0.2s ease-in-out;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 /* Hover state - blue text and plus icon */
