@@ -1053,6 +1053,29 @@ const MessageActions: React.FC<{
         y += 6;
       };
 
+      const addSectionTitle = (text: string) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(31, 41, 55);
+        const lines = doc.splitTextToSize(text, contentWidth);
+        lines.forEach((line: string) => {
+          if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+          doc.text(line, margin, y);
+          y += 18;
+        });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.setTextColor(31, 41, 55);
+      };
+
+      const drawDivider = () => {
+        if (y > pageHeight - margin - 10) { doc.addPage(); y = margin; }
+        y += 6;
+        doc.setDrawColor(226, 232, 240);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 14;
+      };
+
       const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
