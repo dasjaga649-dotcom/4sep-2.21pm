@@ -894,43 +894,48 @@ const MessageActions: React.FC<{
   };
 
   const buildTablesPlain = (): string => {
-    if (!message.response?.tables || message.response.tables.length === 0) return '';
-    let out = '';
-    message.response.tables.forEach(tbl => {
-      out += `\n${tbl.title}\n`;
-      if (tbl.headers?.length) {
-        out += `${tbl.headers.join(' | ')}\n`;
-        out += `${tbl.headers.map(() => '---').join(' | ')}\n`;
-      }
-      tbl.rows.forEach(r => {
-        out += `${r.join(' | ')}\n`;
-      });
+    const tbls = message.response?.tables || [];
+    if (!tbls.length) return '';
+
+    const blocks: string[] = [];
+    tbls.forEach(tbl => {
+      const rows: string[][] = [];
+      if (Array.isArray(tbl.headers) && tbl.headers.length) rows.push(tbl.headers.map(v => String(v ?? '')));
+      (tbl.rows || []).forEach(r => rows.push(r.map(v => String(v ?? ''))));
+      if (!rows.length) return;
+
+      const cols = Math.max(...rows.map(r => r.length));
+      const widths = Array.from({ length: cols }, (_, i) => Math.max(...rows.map(r => String(r[i] ?? '').length)));
+      const format = (r: string[]) => r.map((c, i) => String(c ?? '').padEnd(widths[i] + 2, ' ')).join('').trimEnd();
+      const lines = rows.map(format);
+      blocks.push(lines.join('\n'));
     });
-    return out.trim() ? `\n${out.trim()}\n` : '';
+
+    return blocks.filter(Boolean).join('\n\n');
   };
 
   const handleCopy = () => {
     let textToCopy = '';
     if (message.query) textToCopy += `Question: ${message.query}\n\n`;
-    textToCopy += `Answer:\n${buildPlainAnswer()}\n`;
+
+    // Build answer text without tables/images
+    const htmlAnswer = safeRenderMarkdown(
+      renderIcons(
+        renderTables(message.text || '', message.response?.tables || [])
+      )
+    );
+    let cleaned = htmlAnswer
+      .replace(/<table[\s\S]*?<\/table>/gi, '')
+      .replace(/<img[^>]*>/gi, '')
+      .replace(/<br\s*\/?>(?=\S)/gi, '\n');
+    const div = document.createElement('div');
+    div.innerHTML = cleaned;
+    const answerText = (div.textContent || '').replace(/\u00A0/g, ' ').split('\n').map(l => l.trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+    textToCopy += `Answer:\n${answerText}`;
+
     const tablesTxt = buildTablesPlain();
-    if (tablesTxt) textToCopy += `\n${tablesTxt}`;
-    if (message.response?.related_content?.length) {
-      const imgs = message.response.related_content.filter(i => i.image);
-      if (imgs.length) {
-        textToCopy += '\nRelated Images:\n';
-        imgs.forEach(i => { textToCopy += `${i.title}: ${i.image}\n`; });
-      }
-      const pages = message.response.related_content;
-      if (pages.length) {
-        textToCopy += '\nRelated Pages:\n';
-        pages.forEach(p => { textToCopy += `${p.title}: ${p.url}\n`; });
-      }
-    }
-    if (message.response?.file_links?.length) {
-      textToCopy += '\nFiles:\n';
-      message.response.file_links.forEach(f => { textToCopy += `${f.title}: ${f.url}\n`; });
-    }
+    if (tablesTxt) textToCopy += `\n\n${tablesTxt}`;
 
     copyToClipboard(textToCopy)
       .then(() => { alert('Content copied to clipboard!'); })
