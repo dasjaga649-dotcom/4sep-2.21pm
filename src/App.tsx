@@ -785,6 +785,11 @@ const MessageActions: React.FC<{
   const [isDisliked, setIsDisliked] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Hide actions on error messages
+  if (message.errorKind) {
+    return null;
+  }
+
   // Close export dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -1520,7 +1525,7 @@ const BotMessage: React.FC<{
         )}
 
         {/* Action Buttons - Hide for welcome message */}
-        {message.text && !message.contactForm && message.id !== 1 && (
+        {message.text && !message.contactForm && message.id !== 1 && !message.errorKind && (
           <MessageActions message={message} />
         )}
 
