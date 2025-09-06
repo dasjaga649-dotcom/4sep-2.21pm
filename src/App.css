@@ -786,7 +786,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 /* Hide inline images when carousel is present */
-.inline-images-hidden .prose img { display: none; }
+.inline-images-hidden .answer-html img { display: none; }
 
 /* Answer Images Carousel */
 .answer-image-carousel-wrapper {
