@@ -1456,13 +1456,24 @@ const BotMessage: React.FC<{
   const response = message.response;
   const answerRef = useRef<HTMLDivElement>(null);
   const [hasInlineImage, setHasInlineImage] = useState(false);
+  const answerImages = useMemo(() => {
+    const html = safeRenderMarkdown(
+      renderIcons(
+        renderTables(message.text || '', response?.tables || [])
+      )
+    );
+    const htmlImgs = Array.from(html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)).map(m => m[1]);
+    const mdImgs = Array.from((message.text || '').matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)/g)).map(m => m[1]);
+    const all = Array.from(new Set([...htmlImgs, ...mdImgs])).filter(Boolean);
+    setHasInlineImage(all.length > 0);
+    return all;
+  }, [message.text, response?.tables]);
 
   useEffect(() => {
     const root = answerRef.current;
     if (!root) return;
     const fallback = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="24" viewBox="0 0 64 24"><rect width="64" height="24" fill="%23f3f4f6"/><text x="8" y="16" font-size="12" fill="%236b7280">Image</text></svg>';
     const imgs = Array.from(root.querySelectorAll('img')) as HTMLImageElement[];
-    setHasInlineImage(imgs.length > 0);
     imgs.forEach((img) => {
       const prev = img.onerror;
       img.onerror = () => {
@@ -1489,7 +1500,7 @@ const BotMessage: React.FC<{
 
         {/* Main Answer with inline GIF when applicable */}
         {message.text && !message.contactForm && (
-          <div className="p-4 rounded-xl prose text-gray-800">
+          <div className={`p-4 rounded-xl prose text-gray-800 ${answerImages.length ? 'inline-images-hidden' : ''}`}>
             <div ref={answerRef} dangerouslySetInnerHTML={{
               __html: safeRenderMarkdown(
                 renderIcons(
@@ -1497,6 +1508,9 @@ const BotMessage: React.FC<{
                 )
               )
             }} />
+            {answerImages.length > 0 && !message.errorKind && (
+              <AnswerImagesCarousel images={answerImages} />
+            )}
             {/* Error/Offline GIFs */}
             {message.errorKind && (
               <div className="px-4 mb-4 answer-gif-wrapper">
@@ -1800,6 +1814,43 @@ const RelatedContentCarousel: React.FC<{ items: RelatedContent[] }> = ({ items }
           </svg>
         </button>
       </div>
+    </div>
+  );
+};
+
+const AnswerImagesCarousel: React.FC<{ images: string[] }> = ({ images }) => {
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const onScroll = () => {
+    const el = containerRef.current; if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 0);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+  };
+  useEffect(() => {
+    const el = containerRef.current; if (!el) return;
+    el.addEventListener('scroll', onScroll); onScroll();
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollBy = (dx: number) => containerRef.current?.scrollBy({ left: dx, behavior: 'smooth' });
+
+  return (
+    <div className="answer-image-carousel-wrapper">
+      <button onClick={() => scrollBy(-240)} disabled={!canScrollLeft} className={`carousel-nav-button carousel-nav-left ${!canScrollLeft ? 'disabled' : ''}`}>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+      </button>
+      <div ref={containerRef} className="answer-images-horizontal">
+        {images.map((src, i) => (
+          <div key={`${src}-${i}`} className="answer-image-card">
+            <img src={src} alt={`image ${i+1}`} className="answer-image" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+          </div>
+        ))}
+      </div>
+      <button onClick={() => scrollBy(240)} disabled={!canScrollRight} className={`carousel-nav-button carousel-nav-right ${!canScrollRight ? 'disabled' : ''}`}>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+      </button>
     </div>
   );
 };
