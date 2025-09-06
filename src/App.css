@@ -487,12 +487,12 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   flex: 1;
   padding: 0.5rem 0;
   /* Minimal scrollbar styling */
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
 }
 
 .related-content-horizontal-container::-webkit-scrollbar {
-  height: 4px;
+  height: 0px;
 }
 
 .related-content-horizontal-container::-webkit-scrollbar-track {
@@ -507,6 +507,13 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 .related-content-horizontal-container::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Show scrollbar on hover for related content */
+.related-content-horizontal-container:hover {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+.related-content-horizontal-container:hover::-webkit-scrollbar { height: 4px; }
 
 .related-content-mini-card {
   flex-shrink: 0;
@@ -804,13 +811,17 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   scroll-behavior: smooth;
   flex: 1;
   padding: 0.5rem 0;
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
 }
-.answer-images-horizontal::-webkit-scrollbar { height: 4px; }
+.answer-images-horizontal::-webkit-scrollbar { height: 0px; }
 .answer-images-horizontal::-webkit-scrollbar-track { background: transparent; }
 .answer-images-horizontal::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
 .answer-images-horizontal::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Show scrollbar on hover for images */
+.answer-images-horizontal:hover { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+.answer-images-horizontal:hover::-webkit-scrollbar { height: 4px; }
 .answer-image-card {
   flex-shrink: 0;
   width: 13rem;
@@ -962,7 +973,8 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   -webkit-overflow-scrolling: touch;
   padding: 1rem 0;
   scroll-behavior: smooth;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
   width: 70%;
   max-width: 900px;
   min-width: 400px;
@@ -977,7 +989,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .question-cards-scroll::-webkit-scrollbar {
-  height: 3px;
+  height: 0px;
 }
 
 .question-cards-scroll::-webkit-scrollbar-track {
@@ -992,6 +1004,10 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 .question-cards-scroll::-webkit-scrollbar-thumb:hover {
   background: #cbd5e1;
 }
+
+/* Show scrollbar on hover for question cards */
+.question-cards-scroll:hover { scrollbar-width: thin; scrollbar-color: #e2e8f0 transparent; }
+.question-cards-scroll:hover::-webkit-scrollbar { height: 3px; }
 
 .question-card-horizontal {
   background: white;
