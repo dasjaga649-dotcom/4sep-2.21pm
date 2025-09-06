@@ -1501,7 +1501,7 @@ const BotMessage: React.FC<{
         {/* Main Answer with inline GIF when applicable */}
         {message.text && !message.contactForm && (
           <div className={`p-4 rounded-xl prose text-gray-800 ${answerImages.length ? 'inline-images-hidden' : ''}`}>
-            <div ref={answerRef} dangerouslySetInnerHTML={{
+            <div ref={answerRef} className="answer-html" dangerouslySetInnerHTML={{
               __html: safeRenderMarkdown(
                 renderIcons(
                   renderTables(message.text, response?.tables || [])
