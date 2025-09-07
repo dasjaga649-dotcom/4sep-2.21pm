@@ -1118,7 +1118,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   right: 0.40rem;
   top: 50%;
   transform: translateY(-50%);
-  background: rgb(17, 146, 238);
+  background: #f99600;
   color: white;
   border: none;
   width: 2.5rem;
@@ -1133,7 +1133,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 @media (max-width: 640px) { .search-send-button { width: 2.25rem; height: 2.25rem; right: 0.25rem; } }
 
 .search-send-button:hover:not(:disabled) {
-  background: rgb(17, 146, 238);
+  background: #f99600;
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -1144,7 +1144,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .search-send-button.searching {
-  background: rgb(17, 146, 238);
+  background: #f99600;
 }
 
 .searching-animation {
@@ -1321,7 +1321,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   right: 0.40rem;
   top: 50%;
   transform: translateY(-50%);
-  background: rgb(17, 146, 238);
+  background: #f99600;
   color: white;
   border: none;
   width: 2.5rem;
@@ -1335,7 +1335,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .chat-send-button:hover:not(:disabled) {
-  background: rgb(17, 146, 238);
+  background: #f99600;
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -1346,7 +1346,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 .chat-send-button.searching {
-  background: rgb(17, 146, 238);
+  background: #f99600;
 }
 
 .chat-menu-dropdown {
