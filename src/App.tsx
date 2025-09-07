@@ -5,17 +5,39 @@ import { jsPDF } from 'jspdf';
 import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, TableRow, TableCell, WidthType, HeadingLevel, TextRun, ImageRun } from 'docx';
 import { User, Building, Settings, Briefcase, BarChart, Trophy, Laptop, Phone } from "lucide-react";
 import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
+import lottie from 'lottie-web';
 
-// Chat loading animation with gradient balls
-const LoadingAnimation: React.FC<{ className?: string }> = ({ className }) => {
+// Chat loading animation using Lottie
+const LoadingAnimation: React.FC<{ className?: string; src?: string }> = ({ className, src }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let anim: ReturnType<typeof lottie.loadAnimation> | null = null;
+    let cancelled = false;
+    const url = src || 'https://cdn.builder.io/o/assets%2F53d4e9f16f794d438e3fbb8ee6709fb8%2F71e792acb32c41d8b2390e222e9d80f8?alt=media&token=1dc9711e-aec0-4e92-9171-4c6922ab704c&apiKey=53d4e9f16f794d438e3fbb8ee6709fb8';
+
+    const load = async () => {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (cancelled || !containerRef.current) return;
+        anim = lottie.loadAnimation({
+          container: containerRef.current,
+          renderer: 'svg',
+          loop: true,
+          autoplay: true,
+          animationData: data
+        });
+      } catch {
+        // silently fail
+      }
+    };
+    load();
+    return () => { cancelled = true; if (anim) { anim.destroy(); anim = null; } };
+  }, [src]);
+
   return (
     <div className={className || 'chat-loader-inline'} aria-hidden="true">
-      <div className="loader-balls" role="status" aria-label="Loading">
-        <span className="loader-ball" />
-        <span className="loader-ball" />
-        <span className="loader-ball" />
-        <span className="loader-ball" />
-      </div>
+      <div ref={containerRef} className="lottie-loader" role="status" aria-label="Loading" />
     </div>
   );
 };
