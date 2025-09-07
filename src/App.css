@@ -1277,6 +1277,11 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   box-shadow: none;
 }
 
+/* Clear chat button styles */
+.chat-clear-button { color: #ef4444; }
+.chat-clear-button:hover { color: #dc2626; }
+.chat-clear-icon { width: 20px; height: 20px; }
+
 .three-dots-vertical {
   display: flex;
   flex-direction: column;
