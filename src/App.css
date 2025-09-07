@@ -794,6 +794,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 
 /* Lottie loader sizing */
 .lottie-loader { width: 120px; height: 60px; display: inline-block; }
+.lottie-direction-right { transform: scaleX(-1); transform-origin: center; }
 @media (max-width: 480px) { .lottie-loader { width: 96px; height: 48px; } }
 
 /* Hide inline images when carousel is present */
