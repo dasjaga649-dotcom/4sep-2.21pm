@@ -8,7 +8,7 @@ import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
 import lottie from 'lottie-web';
 
 // Chat loading animation using Lottie
-const LoadingAnimation: React.FC<{ className?: string; src?: string }> = ({ className, src }) => {
+const LoadingAnimation: React.FC<{ className?: string; src?: string; direction?: 'left' | 'right' }> = ({ className, src, direction = 'right' }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     let anim: ReturnType<typeof lottie.loadAnimation> | null = null;
@@ -37,7 +37,7 @@ const LoadingAnimation: React.FC<{ className?: string; src?: string }> = ({ clas
 
   return (
     <div className={className || 'chat-loader-inline'} aria-hidden="true">
-      <div ref={containerRef} className="lottie-loader" role="status" aria-label="Loading" />
+      <div ref={containerRef} className={`lottie-loader ${direction === 'right' ? 'lottie-direction-right' : ''}`} role="status" aria-label="Loading" />
     </div>
   );
 };
@@ -699,7 +699,7 @@ function App() {
           <div className="flex items-start justify-center">
             <div className="max-w-3xl w-full">
               <div className="px-4 py-2">
-                <LoadingAnimation className="chat-loader-inline" />
+                <LoadingAnimation className="chat-loader-inline" direction="right" />
               </div>
             </div>
           </div>
