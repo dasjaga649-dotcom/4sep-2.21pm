@@ -978,7 +978,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   -webkit-overflow-scrolling: touch;
   padding: 1rem 0;
   scroll-behavior: smooth;
-  scrollbar-width: none;
+  scrollbar-width: thin;
   scrollbar-color: transparent transparent;
   width: 70%;
   max-width: 900px;
