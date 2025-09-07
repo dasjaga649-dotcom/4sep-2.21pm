@@ -210,13 +210,41 @@ function App() {
   ];
   // Helper function to validate and sanitize BotResponse data
   const validateBotResponse = (response: Partial<BotResponse>): BotResponse => {
+    const isImageUrl = (u: string) => /^(data:image\/.+)|\.(png|jpe?g|gif|webp|svg|bmp|tiff?|heic|avif)(\?|#|$)/i.test(u || '');
+    const normalizeUrl = (u: string) => {
+      try {
+        const url = new URL(u);
+        url.hash = '';
+        url.search = '';
+        const path = url.pathname.replace(/\/+$/,'');
+        const port = url.port ? `:${url.port}` : '';
+        return `${url.protocol}//${url.hostname}${port}${path}`.toLowerCase();
+      } catch {
+        return (u || '').trim().toLowerCase().replace(/[?#].*$/,'').replace(/\/+$/,'');
+      }
+    };
+
+    const cleanedRelated = Array.isArray(response.related_content)
+      ? (() => {
+          const seen = new Set<string>();
+          const out: RelatedContent[] = [];
+          for (const it of response.related_content as RelatedContent[]) {
+            if (!it || typeof it.title !== 'string' || typeof it.url !== 'string') continue;
+            const url = it.url.trim();
+            if (!url) continue;
+            if (isImageUrl(url)) continue; // exclude direct image links
+            const key = normalizeUrl(url);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push({ title: it.title, url, image: it.image });
+          }
+          return out;
+        })()
+      : undefined;
+
     return {
       answer: typeof response.answer === 'string' ? response.answer : '',
-      related_content: Array.isArray(response.related_content)
-        ? response.related_content.filter(item =>
-          item && typeof item.title === 'string' && typeof item.url === 'string'
-        )
-        : undefined,
+      related_content: cleanedRelated,
       recommendations: Array.isArray(response.recommendations)
         ? response.recommendations.filter(item => typeof item === 'string')
         : undefined,
