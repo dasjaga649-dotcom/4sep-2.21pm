@@ -792,6 +792,9 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
   display: none;
 }
 
+/* Lottie loader sizing */
+.lottie-loader { width: 64px; height: 32px; display: inline-block; }
+
 /* Hide inline images when carousel is present */
 .inline-images-hidden .answer-html img { display: none; }
 
