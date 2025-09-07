@@ -560,11 +560,11 @@ function App() {
 
       const errorMessage: Message = {
         id: Date.now() + 1,
-        text: 'Please share your details below and our team will contact you.',
+        text: errorText,
         isUser: false,
         timestamp: new Date(),
         query: messageText,
-        contactForm: true
+        errorKind: (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'error'
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
