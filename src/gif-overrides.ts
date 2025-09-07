@@ -58,7 +58,10 @@ export const gifOverrides: GifOverridesMap = {
   // 🚀 Growth & Business
   growth: [{ url: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZXNvMmhucnYxd3NleTcweDdxbTg5amh0OHo3bzM5bXh1c3FsczhxeSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/CTBcE6ZXlDrt469j37/giphy.gif" }],
   future: [{ url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2QwZjF3bXJucGZkbHc5aHNpdXg3bTV0dTRxcmpwYWR4NDZqNzljYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/9iv4ErObYQvrW/giphy.gif" }],
-  transformation: [{ url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmUyOWlraTJqMno0NDRsdXJ0NHdzZjdwejEzMzBvMWl1aHpuYnF2cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l2JhH8cQERbtYalHO/giphy.gif" }],
+  transformation: [
+    { url: "https://cdn.dribbble.com/userupload/24196325/file/original-3f82867ec644cb6fef84c18adcca7ce6.gif" },
+    { url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmUyOWlraTJqMno0NDRsdXJ0NHdzZjdwejEzMzBvMWl1aHpuYnF2cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l2JhH8cQERbtYalHO/giphy.gif" }
+  ],
   business: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXRiZnNpNXNkdHl1bTEzMmg0dG40ZXRicHBwMGIwN3Q5dnRoeXg2eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/VkMV9TldsPd28/giphy.gif" }],
   startup: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXRiZnNpNXNkdHl1bTEzMmg0dG40ZXRicHBwMGIwN3Q5dnRoeXg2eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/b0L0WqA8cUpQ4/giphy.gif" }],
 
