@@ -807,13 +807,11 @@ const MessageActions: React.FC<{
   const [isDisliked, setIsDisliked] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Hide actions on error messages
-  if (message.errorKind) {
-    return null;
-  }
+  const showActions = !message.errorKind;
 
   // Close export dropdown when clicking outside
   useEffect(() => {
+    if (!showActions) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowExportDropdown(false);
@@ -824,7 +822,7 @@ const MessageActions: React.FC<{
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [showActions]);
 
 
   const copyToClipboard = (text: string) => {
@@ -904,6 +902,8 @@ const MessageActions: React.FC<{
       reject(err);
     }
   };
+
+  if (!showActions) return null;
 
   const buildPlainAnswer = (): string => {
     const htmlAnswer = safeRenderMarkdown(
