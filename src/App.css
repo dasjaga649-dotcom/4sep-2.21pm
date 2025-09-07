@@ -793,7 +793,8 @@ html, body, #root { max-width: 100%; overflow-x: hidden; width: 100%; }
 }
 
 /* Lottie loader sizing */
-.lottie-loader { width: 64px; height: 32px; display: inline-block; }
+.lottie-loader { width: 120px; height: 60px; display: inline-block; }
+@media (max-width: 480px) { .lottie-loader { width: 96px; height: 48px; } }
 
 /* Hide inline images when carousel is present */
 .inline-images-hidden .answer-html img { display: none; }
