@@ -58,9 +58,25 @@ export const gifOverrides: GifOverridesMap = {
   // 🚀 Growth & Business
   growth: [{ url: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZXNvMmhucnYxd3NleTcweDdxbTg5amh0OHo3bzM5bXh1c3FsczhxeSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/CTBcE6ZXlDrt469j37/giphy.gif" }],
   future: [{ url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2QwZjF3bXJucGZkbHc5aHNpdXg3bTV0dTRxcmpwYWR4NDZqNzljYyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/9iv4ErObYQvrW/giphy.gif" }],
-  transformation: [{ url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmUyOWlraTJqMno0NDRsdXJ0NHdzZjdwejEzMzBvMWl1aHpuYnF2cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l2JhH8cQERbtYalHO/giphy.gif" }],
+  transformation: [
+    { url: "https://cdn.dribbble.com/userupload/24196325/file/original-3f82867ec644cb6fef84c18adcca7ce6.gif" },
+    { url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdmUyOWlraTJqMno0NDRsdXJ0NHdzZjdwejEzMzBvMWl1aHpuYnF2cCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l2JhH8cQERbtYalHO/giphy.gif" }
+  ],
   business: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXRiZnNpNXNkdHl1bTEzMmg0dG40ZXRicHBwMGIwN3Q5dnRoeXg2eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/VkMV9TldsPd28/giphy.gif" }],
-  startup: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXRiZnNpNXNkdHl1bTEzMmg0dG40ZXRicHBwMGIwN3Q5dnRoeXg2eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/b0L0WqA8cUpQ4/giphy.gif" }]
+  startup: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYXRiZnNpNXNkdHl1bTEzMmg0dG40ZXRicHBwMGIwN3Q5dnRoeXg2eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/b0L0WqA8cUpQ4/giphy.gif" }],
+
+  // ☁️ Cloud & Security & Data
+  cloud: [{ url: "https://media.licdn.com/dms/image/v2/D5612AQELxiSEZX2wpw/article-cover_image-shrink_423_752/article-cover_image-shrink_423_752/0/1718172474292?e=1759968000&v=beta&t=c9qWFs9aUeLPsm6KL6AGVSLprKc5STRMOXCdn9PXbIw" }],
+  cybersecurity: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbXNobm10NWpzaDl0MDUzcnBqN3dod2ZlYXpjeThyeGg1aGVtaXo4ciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RDZo7znAdn2u7sAcWH/giphy.gif" }],
+  database: [{ url: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZXdya2x5bmxpejh1MnhteW9oYmJiY205andsaDQxN3pudncyenZzYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sRFEa8lbeC7zbcIZZR/giphy.gif" }],
+
+  // 🤖 AI & Automation & DevOps
+  ai: [{ url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExbDl1Z3I3c3d1djc5MmV4MzFyem0zZTFqd295N2MxYm9qM3R1YnkzcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/5k5vZwRFZR5aZeniqb/giphy.gif" }],
+  machinelearning: [{ url: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGNyaXZnZHdtM2ZrZm90MGQ3aGEwMjdlNm9yZXF4YmliMXZleGphZyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sIBJGYlTr2QBLcUPVi/giphy.gif" }],
+  automation: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGI2czU4MGJxa3ljMHB3ZmltcGlldG8zZzgzcHMyZGhrd2U2dG4zNiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sLR1eJP1vBV8w3qHHx/giphy.gif" }],
+  devops: [{ url: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGNqZ3FnMThuMnB2ZHRjdzVwZm9ka3Bmcmo5NjgxZ2xzYTdmMmR4cSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/sGIxhunddTUOHlHXgu/giphy.gif" }],
+  debugging: [{ url: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExanNua3BtYTg3bHE1dmFxejdibHRkZHdmMW1paTQ5cGRreWJyNzBvbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/efuh1hLg1H438esuwG/giphy.gif" }],
+  analytics: [{ url: "https://media.giphy.com/media/3o7TKMt1VVNkHV2PaE/giphy.gif" }]
 };
 
 const overrides: GifOverridesMap = gifOverrides;

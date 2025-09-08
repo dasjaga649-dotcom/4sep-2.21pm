@@ -1,21 +1,43 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { marked } from 'marked';
 import './App.css';
 import { jsPDF } from 'jspdf';
 import { Document as DocxDocument, Packer, Paragraph, Table as DocxTable, TableRow, TableCell, WidthType, HeadingLevel, TextRun, ImageRun } from 'docx';
 import { User, Building, Settings, Briefcase, BarChart, Trophy, Laptop, Phone } from "lucide-react";
 import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
+import lottie from 'lottie-web';
 
-// Chat loading animation with gradient balls
-const LoadingAnimation: React.FC<{ className?: string }> = ({ className }) => {
+// Chat loading animation using Lottie
+const LoadingAnimation: React.FC<{ className?: string; src?: string; direction?: 'left' | 'right' }> = ({ className, src, direction = 'right' }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let anim: ReturnType<typeof lottie.loadAnimation> | null = null;
+    let cancelled = false;
+    const url = src || 'https://cdn.builder.io/o/assets%2F53d4e9f16f794d438e3fbb8ee6709fb8%2F71e792acb32c41d8b2390e222e9d80f8?alt=media&token=1dc9711e-aec0-4e92-9171-4c6922ab704c&apiKey=53d4e9f16f794d438e3fbb8ee6709fb8';
+
+    const load = async () => {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (cancelled || !containerRef.current) return;
+        anim = lottie.loadAnimation({
+          container: containerRef.current,
+          renderer: 'svg',
+          loop: true,
+          autoplay: true,
+          animationData: data
+        });
+      } catch {
+        // silently fail
+      }
+    };
+    load();
+    return () => { cancelled = true; if (anim) { anim.destroy(); anim = null; } };
+  }, [src]);
+
   return (
     <div className={className || 'chat-loader-inline'} aria-hidden="true">
-      <div className="loader-balls" role="status" aria-label="Loading">
-        <span className="loader-ball" />
-        <span className="loader-ball" />
-        <span className="loader-ball" />
-        <span className="loader-ball" />
-      </div>
+      <div ref={containerRef} className={`lottie-loader ${direction === 'right' ? 'lottie-direction-right' : ''}`} role="status" aria-label="Loading" />
     </div>
   );
 };
@@ -188,13 +210,41 @@ function App() {
   ];
   // Helper function to validate and sanitize BotResponse data
   const validateBotResponse = (response: Partial<BotResponse>): BotResponse => {
+    const isImageUrl = (u: string) => /^(data:image\/.+)|\.(png|jpe?g|gif|webp|svg|bmp|tiff?|heic|avif)(\?|#|$)/i.test(u || '');
+    const normalizeUrl = (u: string) => {
+      try {
+        const url = new URL(u);
+        url.hash = '';
+        url.search = '';
+        const path = url.pathname.replace(/\/+$/,'');
+        const port = url.port ? `:${url.port}` : '';
+        return `${url.protocol}//${url.hostname}${port}${path}`.toLowerCase();
+      } catch {
+        return (u || '').trim().toLowerCase().replace(/[?#].*$/,'').replace(/\/+$/,'');
+      }
+    };
+
+    const cleanedRelated = Array.isArray(response.related_content)
+      ? (() => {
+          const seen = new Set<string>();
+          const out: RelatedContent[] = [];
+          for (const it of response.related_content as RelatedContent[]) {
+            if (!it || typeof it.title !== 'string' || typeof it.url !== 'string') continue;
+            const url = it.url.trim();
+            if (!url) continue;
+            if (isImageUrl(url)) continue; // exclude direct image links
+            const key = normalizeUrl(url);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push({ title: it.title, url, image: it.image });
+          }
+          return out;
+        })()
+      : undefined;
+
     return {
       answer: typeof response.answer === 'string' ? response.answer : '',
-      related_content: Array.isArray(response.related_content)
-        ? response.related_content.filter(item =>
-          item && typeof item.title === 'string' && typeof item.url === 'string'
-        )
-        : undefined,
+      related_content: cleanedRelated,
       recommendations: Array.isArray(response.recommendations)
         ? response.recommendations.filter(item => typeof item === 'string')
         : undefined,
@@ -677,7 +727,7 @@ function App() {
           <div className="flex items-start justify-center">
             <div className="max-w-3xl w-full">
               <div className="px-4 py-2">
-                <LoadingAnimation className="chat-loader-inline" />
+                <LoadingAnimation className="chat-loader-inline" direction="right" />
               </div>
             </div>
           </div>
@@ -701,19 +751,20 @@ function App() {
                 className={`chat-search-input${isLoading ? ' searching' : ''}`}
               />
 
-              {/* Three Dots Menu Inside Input */}
-              {/* <button
+              {/* Clear chat (delete) button inside input */}
+              <button
                 type="button"
-                className="chat-menu-button-inside"
-                onClick={clearChat} // directly clears chat on click
+                className="chat-menu-button-inside chat-clear-button"
+                onClick={clearChat}
+                aria-label="Clear chat"
+                title="Clear chat"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
-                  stroke="red"   // make stroke red
-                  width="20"
-                  height="20"
+                  stroke="currentColor"
+                  className="w-5 h-5 chat-clear-icon"
                 >
                   <path
                     strokeLinecap="round"
@@ -722,7 +773,7 @@ function App() {
                     d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
                   />
                 </svg>
-              </button> */}
+              </button>
 
               <button
                 type="submit"
@@ -785,8 +836,11 @@ const MessageActions: React.FC<{
   const [isDisliked, setIsDisliked] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const showActions = !message.errorKind;
+
   // Close export dropdown when clicking outside
   useEffect(() => {
+    if (!showActions) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowExportDropdown(false);
@@ -797,7 +851,7 @@ const MessageActions: React.FC<{
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [showActions]);
 
 
   const copyToClipboard = (text: string) => {
@@ -878,6 +932,8 @@ const MessageActions: React.FC<{
     }
   };
 
+  if (!showActions) return null;
+
   const buildPlainAnswer = (): string => {
     const htmlAnswer = safeRenderMarkdown(
       renderIcons(
@@ -894,43 +950,48 @@ const MessageActions: React.FC<{
   };
 
   const buildTablesPlain = (): string => {
-    if (!message.response?.tables || message.response.tables.length === 0) return '';
-    let out = '';
-    message.response.tables.forEach(tbl => {
-      out += `\n${tbl.title}\n`;
-      if (tbl.headers?.length) {
-        out += `${tbl.headers.join(' | ')}\n`;
-        out += `${tbl.headers.map(() => '---').join(' | ')}\n`;
-      }
-      tbl.rows.forEach(r => {
-        out += `${r.join(' | ')}\n`;
-      });
+    const tbls = message.response?.tables || [];
+    if (!tbls.length) return '';
+
+    const blocks: string[] = [];
+    tbls.forEach(tbl => {
+      const rows: string[][] = [];
+      if (Array.isArray(tbl.headers) && tbl.headers.length) rows.push(tbl.headers.map(v => String(v ?? '')));
+      (tbl.rows || []).forEach(r => rows.push(r.map(v => String(v ?? ''))));
+      if (!rows.length) return;
+
+      const cols = Math.max(...rows.map(r => r.length));
+      const widths = Array.from({ length: cols }, (_, i) => Math.max(...rows.map(r => String(r[i] ?? '').length)));
+      const format = (r: string[]) => r.map((c, i) => String(c ?? '').padEnd(widths[i] + 2, ' ')).join('').trimEnd();
+      const lines = rows.map(format);
+      blocks.push(lines.join('\n'));
     });
-    return out.trim() ? `\n${out.trim()}\n` : '';
+
+    return blocks.filter(Boolean).join('\n\n');
   };
 
   const handleCopy = () => {
     let textToCopy = '';
     if (message.query) textToCopy += `Question: ${message.query}\n\n`;
-    textToCopy += `Answer:\n${buildPlainAnswer()}\n`;
+
+    // Build answer text without tables/images
+    const htmlAnswer = safeRenderMarkdown(
+      renderIcons(
+        renderTables(message.text || '', message.response?.tables || [])
+      )
+    );
+    let cleaned = htmlAnswer
+      .replace(/<table[\s\S]*?<\/table>/gi, '')
+      .replace(/<img[^>]*>/gi, '')
+      .replace(/<br\s*\/?>(?=\S)/gi, '\n');
+    const div = document.createElement('div');
+    div.innerHTML = cleaned;
+    const answerText = (div.textContent || '').replace(/\u00A0/g, ' ').split('\n').map(l => l.trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+    textToCopy += `Answer:\n${answerText}`;
+
     const tablesTxt = buildTablesPlain();
-    if (tablesTxt) textToCopy += `\n${tablesTxt}`;
-    if (message.response?.related_content?.length) {
-      const imgs = message.response.related_content.filter(i => i.image);
-      if (imgs.length) {
-        textToCopy += '\nRelated Images:\n';
-        imgs.forEach(i => { textToCopy += `${i.title}: ${i.image}\n`; });
-      }
-      const pages = message.response.related_content;
-      if (pages.length) {
-        textToCopy += '\nRelated Pages:\n';
-        pages.forEach(p => { textToCopy += `${p.title}: ${p.url}\n`; });
-      }
-    }
-    if (message.response?.file_links?.length) {
-      textToCopy += '\nFiles:\n';
-      message.response.file_links.forEach(f => { textToCopy += `${f.title}: ${f.url}\n`; });
-    }
+    if (tablesTxt) textToCopy += `\n\n${tablesTxt}`;
 
     copyToClipboard(textToCopy)
       .then(() => { alert('Content copied to clipboard!'); })
@@ -1053,6 +1114,29 @@ const MessageActions: React.FC<{
         y += 6;
       };
 
+      const addSectionTitle = (text: string) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(31, 41, 55);
+        const lines = doc.splitTextToSize(text, contentWidth);
+        lines.forEach((line: string) => {
+          if (y > pageHeight - margin) { doc.addPage(); y = margin; }
+          doc.text(line, margin, y);
+          y += 18;
+        });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(11);
+        doc.setTextColor(31, 41, 55);
+      };
+
+      const drawDivider = () => {
+        if (y > pageHeight - margin - 20) { doc.addPage(); y = margin; }
+        y += 10; // extra space before line
+        doc.setDrawColor(226, 232, 240);
+        doc.line(margin, y, pageWidth - margin, y);
+        y += 32; // extra space after line
+      };
+
       const logoUrl = 'https://cdn.builder.io/api/v1/image/assets%2Fdc4265ec2f2449c79371971938c19898%2F496df066ecdc418c994b8726633ae9a3?format=png&width=800';
       try {
         const dataUrl = await fetchImageDataUrl(logoUrl);
@@ -1060,16 +1144,30 @@ const MessageActions: React.FC<{
         y += 75;
       } catch {}
 
-      if (message.query) addHeading(message.query);
+      if (message.query) {
+        addSectionTitle('Question');
+        addParagraph(message.query);
+        drawDivider();
+        addSectionTitle('Answer');
+      }
 
       const plain = buildPlainAnswer();
       plain.split(/\n\n+/).map(p => p.trim()).filter(Boolean).forEach(p => addParagraph(p));
 
-      const imgItems = (message.response?.related_content || []).filter(i => i.image) as { image: string; title?: string }[];
-      if (imgItems.length) {
-        for (const it of imgItems) {
+      // Extract only images that appear in the answer content
+      const answerHtml = safeRenderMarkdown(
+        renderIcons(
+          renderTables(message.text || '', message.response?.tables || [])
+        )
+      );
+      const htmlImgs = Array.from(answerHtml.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)).map(m => m[1]);
+      const mdImgs = Array.from((message.text || '').matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)/g)).map(m => m[1]);
+      const imgSrcs = Array.from(new Set([...htmlImgs, ...mdImgs])).filter(Boolean);
+
+      if (imgSrcs.length) {
+        for (const src of imgSrcs) {
           try {
-            const dataUrl = await fetchImageDataUrl(it.image);
+            const dataUrl = await fetchImageDataUrl(src);
             const { width, height } = await getImageNaturalSize(dataUrl);
             const scale = Math.min((contentWidth) / Math.max(1, width), 1);
             const w = Math.min(contentWidth, Math.round(width * scale));
@@ -1409,13 +1507,24 @@ const BotMessage: React.FC<{
   const response = message.response;
   const answerRef = useRef<HTMLDivElement>(null);
   const [hasInlineImage, setHasInlineImage] = useState(false);
+  const answerImages = useMemo(() => {
+    const html = safeRenderMarkdown(
+      renderIcons(
+        renderTables(message.text || '', response?.tables || [])
+      )
+    );
+    const htmlImgs = Array.from(html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)).map(m => m[1]);
+    const mdImgs = Array.from((message.text || '').matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)/g)).map(m => m[1]);
+    const all = Array.from(new Set([...htmlImgs, ...mdImgs])).filter(Boolean);
+    setHasInlineImage(all.length > 0);
+    return all;
+  }, [message.text, response?.tables]);
 
   useEffect(() => {
     const root = answerRef.current;
     if (!root) return;
     const fallback = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="24" viewBox="0 0 64 24"><rect width="64" height="24" fill="%23f3f4f6"/><text x="8" y="16" font-size="12" fill="%236b7280">Image</text></svg>';
     const imgs = Array.from(root.querySelectorAll('img')) as HTMLImageElement[];
-    setHasInlineImage(imgs.length > 0);
     imgs.forEach((img) => {
       const prev = img.onerror;
       img.onerror = () => {
@@ -1442,14 +1551,17 @@ const BotMessage: React.FC<{
 
         {/* Main Answer with inline GIF when applicable */}
         {message.text && !message.contactForm && (
-          <div className="p-4 rounded-xl prose text-gray-800">
-            <div ref={answerRef} dangerouslySetInnerHTML={{
+          <div className={`p-4 rounded-xl prose text-gray-800 ${answerImages.length ? 'inline-images-hidden' : ''}`}>
+            <div ref={answerRef} className="answer-html" dangerouslySetInnerHTML={{
               __html: safeRenderMarkdown(
                 renderIcons(
                   renderTables(message.text, response?.tables || [])
                 )
               )
             }} />
+            {answerImages.length > 0 && !message.errorKind && (
+              <AnswerImagesCarousel images={answerImages} />
+            )}
             {/* Error/Offline GIFs */}
             {message.errorKind && (
               <div className="px-4 mb-4 answer-gif-wrapper">
@@ -1478,7 +1590,7 @@ const BotMessage: React.FC<{
         )}
 
         {/* Action Buttons - Hide for welcome message */}
-        {message.text && !message.contactForm && message.id !== 1 && (
+        {message.text && !message.contactForm && message.id !== 1 && !message.errorKind && (
           <MessageActions message={message} />
         )}
 
@@ -1753,6 +1865,43 @@ const RelatedContentCarousel: React.FC<{ items: RelatedContent[] }> = ({ items }
           </svg>
         </button>
       </div>
+    </div>
+  );
+};
+
+const AnswerImagesCarousel: React.FC<{ images: string[] }> = ({ images }) => {
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const onScroll = () => {
+    const el = containerRef.current; if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 0);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+  };
+  useEffect(() => {
+    const el = containerRef.current; if (!el) return;
+    el.addEventListener('scroll', onScroll); onScroll();
+    return () => el.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollBy = (dx: number) => containerRef.current?.scrollBy({ left: dx, behavior: 'smooth' });
+
+  return (
+    <div className="answer-image-carousel-wrapper">
+      <button onClick={() => scrollBy(-240)} disabled={!canScrollLeft} className={`carousel-nav-button carousel-nav-left ${!canScrollLeft ? 'disabled' : ''}`}>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+      </button>
+      <div ref={containerRef} className="answer-images-horizontal">
+        {images.map((src, i) => (
+          <div key={`${src}-${i}`} className="answer-image-card">
+            <img src={src} alt={`image ${i+1}`} className="answer-image" onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+          </div>
+        ))}
+      </div>
+      <button onClick={() => scrollBy(240)} disabled={!canScrollRight} className={`carousel-nav-button carousel-nav-right ${!canScrollRight ? 'disabled' : ''}`}>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+      </button>
     </div>
   );
 };
@@ -2142,65 +2291,54 @@ const safeRenderMarkdown = (content: string): string => {
 };
 
 const renderTables = (answer: string, tables: Table[]): string => {
+  // No data: remove any placeholders or raw <table> blocks from the answer
   if (!tables || tables.length === 0) {
-    return answer;
+    let cleaned = answer.replace(/\[TABLE:.+?\]/g, '');
+    cleaned = cleaned.replace(/<table[\s\S]*?<\/table>/gi, '');
+    cleaned = cleaned.replace(/\n{3,}/g, '\n\n').trim();
+    return cleaned;
   }
 
+  const buildTableHtml = (table: Table) => {
+    let tableHtml = `<div class=\"overflow-x-auto my-4\">`;
+    tableHtml += `<table class=\"min-w-full border border-gray-300 rounded-lg overflow-hidden shadow-sm\">`;
+    tableHtml += `<caption class=\"p-2 text-sm text-gray-500 font-medium text-left\">${table.title}</caption>`;
+    if (table.headers && table.headers.length > 0) {
+      tableHtml += `<thead class=\"bg-gray-100\">`;
+      tableHtml += `<tr>${table.headers.map(h => `<th class=\"p-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider\">${h}</th>`).join('')}</tr>`;
+      tableHtml += `</thead>`;
+    }
+    tableHtml += `<tbody class=\"divide-y divide-gray-200\">`;
+    (table.rows || []).forEach(row => {
+      tableHtml += `<tr class=\"bg-white\">`;
+      tableHtml += row.map(cell => `<td class=\"p-3 text-sm text-gray-800\">${cell}</td>`).join('');
+      tableHtml += `</tr>`;
+    });
+    tableHtml += `</tbody>`;
+    tableHtml += `</table></div>`;
+    return tableHtml;
+  };
+
   let processedAnswer = answer;
-  let replacedAny = false;
+  const used = new Set<string>();
+
+  // Replace placeholders with actual tables
   tables.forEach(table => {
     const placeholder = `[TABLE:${table.title}]`;
     if (processedAnswer.includes(placeholder)) {
-      let tableHtml = `<div class="overflow-x-auto my-4">`;
-      tableHtml += `<table class="min-w-full border border-gray-300 rounded-lg overflow-hidden shadow-sm">`;
-      tableHtml += `<caption class="p-2 text-sm text-gray-500 font-medium text-left">${table.title}</caption>`;
-
-      if (table.headers && table.headers.length > 0) {
-        tableHtml += `<thead class="bg-gray-100">`;
-        tableHtml += `<tr>${table.headers.map(h => `<th class="p-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">${h}</th>`).join('')}</tr>`;
-        tableHtml += `</thead>`;
-      }
-
-      tableHtml += `<tbody class="divide-y divide-gray-200">`;
-      table.rows.forEach(row => {
-        tableHtml += `<tr class="bg-white">`;
-        tableHtml += row.map(cell => `<td class="p-3 text-sm text-gray-800">${cell}</td>`).join('');
-        tableHtml += `</tr>`;
-      });
-      tableHtml += `</tbody>`;
-      tableHtml += `</table></div>`;
-
-      processedAnswer = processedAnswer.replace(placeholder, tableHtml);
-      replacedAny = true;
+      processedAnswer = processedAnswer.replace(placeholder, buildTableHtml(table));
+      used.add(table.title);
     }
   });
 
-  // If no placeholders were present in the answer but tables exist, append them at the end
-  if (!replacedAny) {
-    const hasHtmlTable = /<table[\s>]/i.test(processedAnswer);
-    const hasTablePlaceholder = /\[TABLE:.+?\]/.test(processedAnswer);
-    if (!hasHtmlTable && !hasTablePlaceholder) {
-      const appended = tables.map(table => {
-        let tableHtml = `<div class="overflow-x-auto my-4">`;
-        tableHtml += `<table class="min-w-full border border-gray-300 rounded-lg overflow-hidden shadow-sm">`;
-        tableHtml += `<caption class="p-2 text-sm text-gray-500 font-medium text-left">${table.title}</caption>`;
-        if (table.headers && table.headers.length > 0) {
-          tableHtml += `<thead class="bg-gray-100">`;
-          tableHtml += `<tr>${table.headers.map(h => `<th class="p-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">${h}</th>`).join('')}</tr>`;
-          tableHtml += `</thead>`;
-        }
-        tableHtml += `<tbody class="divide-y divide-gray-200">`;
-        table.rows.forEach(row => {
-          tableHtml += `<tr class="bg-white">`;
-          tableHtml += row.map(cell => `<td class="p-3 text-sm text-gray-800">${cell}</td>`).join('');
-          tableHtml += `</tr>`;
-        });
-        tableHtml += `</tbody>`;
-        tableHtml += `</table></div>`;
-        return tableHtml;
-      }).join('');
-      processedAnswer = `${processedAnswer}${processedAnswer ? '\n\n' : ''}${appended}`;
-    }
+  // Remove any leftover placeholders
+  processedAnswer = processedAnswer.replace(/\[TABLE:.+?\]/g, '');
+
+  // Append remaining tables (when no placeholders present for them)
+  const remaining = tables.filter(t => !used.has(t.title));
+  if (remaining.length) {
+    const appended = remaining.map(buildTableHtml).join('');
+    processedAnswer = `${processedAnswer}${processedAnswer ? '\n\n' : ''}${appended}`;
   }
 
   return processedAnswer;
